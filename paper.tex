@@ -1,0 +1,625 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!70!black,urlcolor=blue!70!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Sd}{\mathbb{S}^d}
+\newcommand{\Bdp}{B^{d+1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\cBE}{c_{\mathrm{BE}}}
+\newcommand{\cBEp}{c_{\mathrm{BE}}^+}
+\newcommand{\Qd}{\mathcal{Q}_d}
+\newcommand{\Ld}{\mathcal{L}_d}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\acrit}{a_{\mathrm{crit}}}
+
+\title{\textbf{Explicit Two-Sided Constants, Exact Multi-Bubble Axis Reduction, and All-Dimension Stability Bounds for the Bianchi--Egnell Inequality and Its Gaussian Log-Sobolev Limit}}
+\author{Llu\'is Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish explicit two-sided bounds for the best constant $\cBE(d)$ in the Bianchi--Egnell quantitative stability inequality for the critical Sobolev inequality on $\R^d$ across all dimensions $d \ge 3$, together with explicit two-sided bounds for its $d \to \infty$ Gaussian logarithmic Sobolev limit.
+On the lower-bound side, we pair a conformally invariant \emph{Pythagorean--correlation globalization} based on the exact distance identity $d(u) = \Qd(u) - \Phi(u)^2$ along the continuous competing symmetries flow of Dolbeault--Esteban--Figalli--Frank--Loss (DEFFL) with a new six-line \emph{harmonic-mean sign-changing reduction}
+\[
+  \cBE(d) \;\ge\; \left(\frac{1}{\cBEp(d)} + \frac{1}{2 - 2^{1 - 2/d}}\right)^{-1} \qquad (\forall\, d \ge 3),
+\]
+which incurs only $1.8\%$--$5.3\%$ loss in low dimensions and $O(1/d)$ relative loss as $d \to \infty$. Combining this framework with exact polynomial--H\"older expansions ($d=3,4,6$) and a subadditive binomial identity ($d \ge 6$) yields explicit low-dimension lower bounds $\cBE(3) \ge 0.013629$, $\cBE(4) \ge 0.020445$, $\cBE(5) \ge 0.021942$, $\cBE(6) \ge 0.021844$. Furthermore, via a two-piece Lipschitz truncation, uniform $L^8$ spherical projection control, two concavity tangents, and a one-variable concavity check on $[0, 1/2]$, we obtain a completely self-contained, pen-and-paper (zero-box) universal lower bound with optimal $O(1/d)$ scaling:
+\[
+  \cBE(d) \;\ge\; \frac{10^{-5}}{d} \;=\; \frac{1}{100000\,d} \qquad \text{for every integer } d \ge 3,
+\]
+yielding an explicit dimension-free Gross Gaussian log-Sobolev stability constant $\kappa_{\mathrm{LSI}} \ge 5 \times 10^{-6}$.
+On the upper-bound side, we prove two structural theorems on $\Sd$: first, an exact term-by-term hypergeometric optimality threshold $\acrit(d) = (d-2)(d+3)/(2(d+4))$ showing that $u_{d,\acrit(d)}(\omega) = 1 + \acrit(d)\phi_2(\omega\cdot e_0) > 1/2$ has exact global nearest Aubin--Talenti bubble $h_0 \equiv 1$ for every $d \ge 3$ (giving purely rational upper bounds $\cBE(3) \le 12949/25000$, $\cBE(4) \le 21869/50000$, $\cBE(6) \le 16679/50000$); second, a collinear \emph{axis-reduction theorem} for positive combinations of collinear Aubin--Talenti bubbles, which yields certified multi-bubble upper bounds $13.6\%$--$25.7\%$ below $\min(4/(d+4), 2 - 2^{1-2/d})$ across $d \in \{3,\dots,100\}$ (including $\cBE(3) \le 0.49357$, $\cBE(4) \le 0.40642$, $\cBE(6) \le 0.30145$, $\cBE(7) \le 0.26698$) and proves the Gaussian limit upper bound
+\[
+  \limsup_{d\to\infty}\, d\,\cBE(d) \;\le\; 2.29670 \;<\; 4\ln 2 \approx 2.77259 \quad (-17.2\%),
+\]
+equivalently $\kappa_{\mathrm{LSI}} \le 1.14835 < 2\ln 2$. Every universal algebraic/inductive identity and exact integer certificate ($23$ theorems) is formalized in standalone \texttt{Init}-only Lean~4.36.0 (zero \texttt{sorryAx}, zero \texttt{Classical.choice}), and all transcendental and integral enclosures are verified by an AST-audited zero-float \texttt{Fraction}/\texttt{mpmath.iv} suite.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+For $d \ge 3$ and critical exponent $p := 2^* = 2d/(d-2) \in (2,6]$, the sharp Sobolev inequality~\cite{Aubin1976,Talenti1976} asserts that for every $f \in \dot{H}^1(\R^d)$,
+\begin{equation}\label{eq:sobolev-Rd}
+  \|\nabla f\|_{L^2(\R^d)}^2 \;\ge\; S_d\,\|f\|_{L^p(\R^d)}^2,
+\end{equation}
+with equality if and only if $f$ belongs to the $(d+2)$-dimensional manifold $\M_{\R^d}$ of Aubin--Talenti extremals $g(x) = c\,(a + |x - x_0|^2)^{-(d-2)/2}$ ($c \in \R$, $a > 0$, $x_0 \in \R^d$).
+Answering a question of Brezis and Lieb~\cite{BrezisLieb1985}, Bianchi and Egnell~\cite{BianchiEgnell1991} proved the existence of a strictly positive constant $\cBE(d) > 0$ such that
+\begin{equation}\label{eq:BE-Rd}
+  \|\nabla f\|_{L^2(\R^d)}^2 - S_d\,\|f\|_{L^p(\R^d)}^2 \;\ge\; \cBE(d)\,\inf_{g \in \M_{\R^d}} \|\nabla(f - g)\|_{L^2(\R^d)}^2.
+\end{equation}
+We denote by $\cBE(d)$ the largest such constant over all $f \in \dot{H}^1(\R^d) \setminus \M_{\R^d}$, and by $\cBEp(d)$ the corresponding best constant restricted to nonnegative functions $f \ge 0$.
+
+Two classical barriers bound $\cBE(d)$ from above: local second-variation spectral analysis around an Aubin--Talenti bubble gives $\cBE(d) \le \frac{4}{d+4}$~\cite{BianchiEgnell1991}, while two widely separated bubbles of equal mass give $\cBE(d) \le \kappa_d := 2 - 2^{1 - 2/d}$~\cite{Konig2025}. Notice that $\frac{4}{d+4} < \kappa_d$ for $d \in \{3,4,5,6\}$, whereas $\kappa_d < \frac{4}{d+4}$ for all $d \ge 7$, with large-dimension asymptotics $d\cdot \frac{4}{d+4} \to 4$ and $d\,\kappa_d \to 4\ln 2 \approx 2.77259$.
+
+Recent breakthroughs transformed the qualitative theory of $\cBE(d)$ on both sides:
+\begin{itemize}
+  \item \textbf{Constructive lower bounds:} Because Bianchi and Egnell's proof relied on concentration-compactness by contradiction, it yielded neither an explicit value nor dimensional scaling. In a landmark paper, Dolbeault, Esteban, Figalli, Frank, and Loss~\cite{DEFFL2025} combined Brock's continuous Steiner symmetrization~\cite{Brock2000} with Carlen--Loss competing symmetries~\cite{CarlenLoss1990} and a local truncation analysis to prove the first constructive lower bound with optimal dimensional scaling, $\cBE(d) \ge \beta/d$ for all $d \ge 3$, together with a dimension-free stability inequality for Gross's Gaussian log-Sobolev inequality~\cite{Gross1975} as $d \to \infty$. However, their proof tracks symbolic parameters across multiple stages without evaluating a numerical value for $\beta$ or optimizing low-dimension constants.
+  \item \textbf{Qualitative upper bounds and minimizers:} K\"onig~\cite{Konig2023,Konig2025} proved that $\cBE(d) < \min\!\bigl(\frac{4}{d+4}, 2 - 2^{1-2/d}\bigr)$ strictly for every $d \ge 3$, establishing existence of a global minimizer for the Bianchi--Egnell quotient, via perturbative expansions around bubbles without producing explicit quantitative upper bounds away from the threshold.
+\end{itemize}
+
+The goal of this paper is to close both quantitative gaps simultaneously with self-contained analytic arguments and rigorous zero-float and formal machine certification.
+
+\subsection{Conformal Sphere Formulation}
+Via stereographic projection from $\R^d$ to the unit sphere $\Sd \subset \R^{d+1}$ equipped with normalized surface probability measure $\dd\omega$ ($\int_{\Sd}\dd\omega = 1$), inequality~\eqref{eq:BE-Rd} is identically equivalent~\cite{LiebLoss2001,Beckner1993} to the conformal Sobolev stability inequality on $\Sd$:
+\begin{equation}\label{eq:BE-Sd}
+  \Qd(u) - \|u\|_{L^p(\Sd)}^2 \;\ge\; \cBE(d)\,d(u),
+\end{equation}
+where the conformal Dirichlet form and associated elliptic operator are
+\begin{equation}\label{eq:Qd-Ld}
+  \Qd(u) \;:=\; \frac{4}{d(d-2)}\int_{\Sd} |\nabla_{\Sd} u|^2 \dd\omega + \int_{\Sd} u^2 \dd\omega \;=\; \langle u, \Ld u \rangle_{L^2(\Sd)}, \qquad \Ld := -\frac{4}{d(d-2)}\Delta_{\Sd} + 1.
+\end{equation}
+The manifold of extremals is $\M = \{c\,h_b : c \in \R,\; b \in \Bdp\}$, where the unit-normalized Aubin--Talenti bubbles are
+\begin{equation}\label{eq:bubble}
+  h_b(\omega) \;:=\; \left(\frac{\sqrt{1 - |b|^2}}{1 - b \cdot \omega}\right)^{\frac{d-2}{2}}, \qquad b \in \Bdp := \{y \in \R^{d+1} : |y| < 1\},
+\end{equation}
+which satisfy $\|h_b\|_p = 1$, $\Qd(h_b) = 1$, and the Euler--Lagrange equation $\Ld h_b = h_b^{p-1}$.
+Writing $\langle u, v \rangle_{\Qd} := \int_{\Sd} u(\Ld v)\dd\omega$, the squared conformal distance from $u \in H^1(\Sd)$ to $\M$ is
+\begin{align}\label{eq:dist-pythag}
+  d(u) \;:=\; \inf_{c \in \R,\, b \in \Bdp} \Qd(u - c\,h_b)
+  &\;=\; \Qd(u) - \sup_{b \in \Bdp} \langle u, h_b \rangle_{\Qd}^2 \nonumber \\
+  &\;=\; \Qd(u) - \sup_{b \in \Bdp}\left(\int_{\Sd} u(\omega)\,h_b(\omega)^{p-1}\dd\omega\right)^2.
+\end{align}
+For any nonzero $u \in H^1(\Sd)$, we denote the normalized Aubin--Talenti correlation and Bianchi--Egnell quotient by
+\begin{equation}\label{eq:Phi-QBE}
+  \Phi(u) \;:=\; \frac{1}{\|u\|_p}\sup_{b \in \Bdp}\left|\int_{\Sd} u\,h_b^{p-1}\dd\omega\right| \;\in\; [0,1], \qquad Q_{\mathrm{BE}}(u) \;:=\; \frac{\Qd(u) - \|u\|_p^2}{d(u)}.
+\end{equation}
+On the space $\mathcal{H}_\ell(\Sd)$ of degree-$\ell$ spherical harmonics ($\ell \ge 0$), $\Ld$ acts as scalar multiplication by
+\begin{equation}\label{eq:mu-ell}
+  \mu_\ell(d) \;=\; 1 + \frac{4\ell(\ell + d - 1)}{d(d-2)}, \quad \text{so} \quad \mu_0(d) = 1, \quad \mu_1(d) = \frac{d+2}{d-2} = p - 1, \quad \mu_2(d) = \frac{(d+2)(d+4)}{d(d-2)}.
+\end{equation}
+Thus $1 - \mu_1(d)/\mu_2(d) = \frac{4}{d+4}$, which is the exact local spectral gap on $\mathcal{H}_{\ge 2}(\Sd) := (\mathcal{H}_0 \oplus \mathcal{H}_1)^\perp$.
+
+\subsection{Summary of Main Theorems}
+
+\begin{theorem}[Pythagorean--Correlation Globalization and Harmonic-Mean Sign-Changing Reduction]\label{thm:globalization}
+Let $d \ge 3$ and $\kappa_d := 2 - 2^{1 - 2/d}$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Pythagorean--correlation globalization.} Suppose $F_d : [0, \tau_*] \to [1, \infty)$ is a strictly increasing function (with $F_d(0)=1$) such that every aligned nonnegative perturbation $v = 1 + w \ge 0$ with $w \in \mathcal{H}_{\ge 2}(\Sd)$ and $\Qd(w) \le \tau_*$ satisfies $\|1 + w\|_p^2 \le F_d(\Qd(w))$. Then
+  \begin{equation}\label{eq:thm1-global}
+    \cBEp(d) \;\ge\; \min\!\left(\inf_{0 < \tau \le \tau_*} \frac{1 + \tau - F_d(\tau)}{\tau},\;\; 1 - \frac{F_d(\tau_*)}{1 + \tau_*}\right).
+  \end{equation}
+  \item[\textup{(b)}] \emph{Harmonic-mean sign-changing reduction.} For every $d \ge 3$,
+  \begin{equation}\label{eq:thm1-sign}
+    \cBE(d) \;\ge\; \left(\frac{1}{\cBEp(d)} + \frac{1}{\kappa_d}\right)^{-1} \;=\; \frac{\cBEp(d)\,\kappa_d}{\cBEp(d) + \kappa_d}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:globalization} eliminates two classical sources of constant degradation in~\cite{DEFFL2025}: the exterior stopping-time bound $1 - F_d(\tau_*)/(1+\tau_*)$ avoids squaring the local threshold ($\varepsilon_0^2$-loss), and~\eqref{eq:thm1-sign} replaces the factor-of-$2$ or factor-of-$4$ sign-changing loss with a harmonic mean against the two-bubble constant $\kappa_d$ (only $1.84\%$ loss at $d=3$, $3.49\%$ at $d=4$, and $O(1/d)$ relative loss as $d\to\infty$).
+
+\begin{theorem}[Explicit Low-Dimension and Universal All-Dimension $O(1/d)$ Lower Bounds]\label{thm:lower}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Low dimensions ($d \in \{3,\dots,10,12\}$).} The sharp constants $\cBE(d)$ satisfy the certified explicit lower bounds listed in Table~\ref{tab:master}; in particular,
+  \begin{align*}
+    \cBE(3) &\ge 0.013629 > 1/74, & \cBE(4) &\ge 0.020445 > 1/49, \\
+    \cBE(5) &\ge 0.021942 > 1/46, & \cBE(6) &\ge 0.021844 > 1/46, \\
+    \cBE(7) &\ge 0.008486 > 1/118, & \cBE(8) &\ge 0.003138 > 1/319.
+  \end{align*}
+  \item[\textup{(b)}] \emph{Universal optimal-$O(1/d)$ bound for all $d \ge 3$.} For every integer $d \ge 3$,
+  \begin{equation}\label{eq:thm2-unif}
+    \cBE(d) \;\ge\; \frac{10^{-5}}{d} \;=\; \frac{1}{100000\,d}.
+  \end{equation}
+  \item[\textup{(c)}] \emph{Dimension-free Gaussian log-Sobolev stability.} For every $N \ge 1$ and every $g \in H^1(\R^N, \gamma_N)$ with standard Gaussian measure $\dd\gamma_N(x) = (2\pi)^{-N/2}e^{-|x|^2/2}\dd x$,
+  \begin{equation}\label{eq:thm2-lsi}
+    2\int_{\R^N} |\nabla g|^2\dd\gamma_N - \Ent_{\gamma_N}(g^2) \;\ge\; \kappa_{\mathrm{LSI}}\,\inf_{a\in\R,\, b\in\R^N} \int_{\R^N} \bigl|g(x) - a\,e^{b\cdot x}\bigr|^2\dd\gamma_N, \qquad \kappa_{\mathrm{LSI}} \ge 5 \times 10^{-6}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact $K=2$ Aubin--Talenti Optimality Threshold and Closed-Form Rational Upper Bounds]\label{thm:k2-upper}
+For every $d \ge 3$, let $\phi_2(t) := \frac{(d+1)t^2 - 1}{d}$ be the normalized degree-$2$ zonal Gegenbauer polynomial on $\Sd$ and set
+\begin{equation}\label{eq:acrit}
+  \acrit(d) \;:=\; \frac{(d-2)(d+3)}{2(d+4)}.
+\end{equation}
+Then for every $a \in [0, \acrit(d)]$, the strictly positive perturbation $u_{d,a}(\omega) := 1 + a\,\phi_2(\omega\cdot e_0) > \frac{1}{2}$ has exact global nearest Aubin--Talenti bubble $h_0 \equiv 1$ over all $b \in \Bdp$:
+\begin{equation}\label{eq:thm3-exact-dist}
+  \sup_{b \in \Bdp}\left|\langle u_{d,a}, h_b\rangle_{\Qd}\right| \;=\; 1, \qquad d(u_{d,a}) \;=\; \Qd(u_{d,a}) - 1 \;=\; \frac{2(d+2)(d+4)}{d^2(d-2)(d+3)}\,a^2.
+\end{equation}
+In particular, evaluating at $a = \acrit(d)$ yields purely rational closed-form polynomial upper bounds in $d \in \{3,4,6\}$ (certified in exact integer arithmetic with zero roots):
+\begin{align*}
+  \cBE(3) &\le \cBEp(3) \le 12949/25000 = 0.51796 < 4/7, \\
+  \cBE(4) &\le \cBEp(4) \le 21869/50000 = 0.43738 < 1/2, \\
+  \cBE(6) &\le \cBEp(6) \le 16679/50000 = 0.33358 < 2/5.
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[Collinear Axis-Reduction and Explicit Multi-Bubble Upper Bounds Across $d \ge 3$ and $d \to \infty$]\label{thm:multibubble}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Collinear axis-reduction.} Let $u(\omega) = \sum_{j=1}^m c_j\,h_{r_j e_0}(\omega)$ with $c_j > 0$ and $r_j \in (-1,1)$. Then the global supremum $\sup_{b \in \Bdp}\langle u, h_b\rangle_{\Qd}$ is attained strictly on the axis $b = s e_0$ for some $s \in [\min_j r_j, \max_j r_j]$.
+  \item[\textup{(b)}] \emph{Finite-dimensional multi-bubble bounds.} Evaluating the symmetric two- and three-bubble family $u_{r,\alpha} := h_{r e_0} + \alpha\, h_0 + h_{-r e_0}$ ($\alpha \ge 0$) certifies the upper bounds in Table~\ref{tab:master}, beating $\min\!\bigl(\frac{4}{d+4}, \kappa_d\bigr)$ by $13.6\%$ to $25.7\%$ across $d \in \{3,4,5,6,7,8,10,20,50,100\}$; in particular,
+  \begin{align*}
+    \cBE(3) &\le 0.49357 \;(-13.6\%), & \cBE(4) &\le 0.40642 \;(-18.7\%), \\
+    \cBE(5) &\le 0.34603 \;(-22.1\%), & \cBE(6) &\le 0.30145 \;(-24.6\%), \\
+    \cBE(7) &\le 0.26698 \;(-25.7\%), & \cBE(100) &\le 0.02279 \;(-17.3\%).
+  \end{align*}
+  \item[\textup{(c)}] \emph{Sharp Gaussian log-Sobolev limit upper bound.} Evaluating $g(z) = \cosh(cz) + \alpha$ at $(c,\alpha) = (\frac{121}{100}, \frac{71}{100})$ (and the one-parameter witness $g(z) = \cosh(\frac{53}{50}z)$) yields
+  \begin{equation}\label{eq:thm4-gauss}
+    \limsup_{d\to\infty}\, d\,\cBE(d) \;\le\; 2.29670 \;<\; 4\ln 2 \approx 2.77259 \quad (-17.16\%),
+  \end{equation}
+  and hence the sharp constant $\kappa_{\mathrm{LSI}}$ in~\eqref{eq:thm2-lsi} satisfies $\kappa_{\mathrm{LSI}} \le 1.14835 < 2\ln 2 \approx 1.38629$ (with one-parameter $\cosh(\frac{53}{50}z)$ already yielding $d\,\cBE \le 2.32084$ and $\kappa_{\mathrm{LSI}} \le 1.16042$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Certified two-sided bounds for $\cBE(d)$ across dimensions $d \ge 3$ and the $d \to \infty$ Gaussian log-Sobolev limit (all numbers bit-exact against \texttt{certificates\_cycle11.json}, verified with zero-float \texttt{Fraction}/\texttt{mpmath.iv}).}\label{tab:master}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rccccccc@{}}
+\toprule
+$d$ & $\cBEp(d)$ LB & $\cBE(d)$ LB & $\cBE(d)$ UB & $d\cdot\text{UB}$ & $\min\!\bigl(\frac{4}{d+4},\kappa_d\bigr)$ & Gap vs.\ lit. & Witness $(r,\alpha)$ \\
+\midrule
+$3$   & $0.013884$ & $0.013629$ & $0.49357$ & $1.4807$ & $0.57143$ & $-13.63\%$ & $(23/25,\, 0)$ \\
+$4$   & $0.021184$ & $0.020445$ & $0.40642$ & $1.6257$ & $0.50000$ & $-18.72\%$ & $(21/25,\, 0)$ \\
+$5$   & $0.022983$ & $0.021942$ & $0.34603$ & $1.7301$ & $0.44444$ & $-22.14\%$ & $(39/50,\, 0)$ \\
+$6$   & $0.023065$ & $0.021844$ & $0.30145$ & $1.8087$ & $0.40000$ & $-24.64\%$ & $(73/100,\, 0)$ \\
+$7$   & $0.008692$ & $0.008486$ & $0.26698$ & $1.8688$ & $0.35933$ & $-25.70\%$ & $(71/100,\, 1/10)$ \\
+$8$   & $0.003169$ & $0.003138$ & $0.23982$ & $1.9185$ & $0.31821$ & $-24.64\%$ & $(67/100,\, 1/10)$ \\
+$9$   & $0.001119$ & $0.001115$ & --- & --- & $0.28551$ & --- & --- \\
+$10$  & $0.000383$ & $0.000382$ & $0.19897$ & $1.9897$ & $0.25890$ & $-23.15\%$ & $(31/50,\, 1/10)$ \\
+$12$  & $4.07\times 10^{-5}$ & $4.07\times 10^{-5}$ & --- & --- & $0.21820$ & --- & --- \\
+$20$  & $10^{-5}/20$ & $5.00\times 10^{-7}$ & $0.10681$ & $2.1360$ & $0.13393$ & $-20.26\%$ & $(49/100,\, 3/10)$ \\
+$50$  & $10^{-5}/50$ & $2.00\times 10^{-7}$ & $0.04477$ & $2.2380$ & $0.05469$ & $-18.16\%$ & $(33/100,\, 3/10)$ \\
+$100$ & $10^{-5}/100$ & $1.00\times 10^{-7}$ & $0.02279$ & $2.2781$ & $0.02753$ & $-17.27\%$ & $(47/200,\, 3/10)$ \\
+\midrule
+$\infty$ ($d\cdot\cBE$) & $1.00\times 10^{-5}$ & $1.00\times 10^{-5}$ & $2.29670$ & $2.2967$ & $2.77259$ & $-17.16\%$ & $\cosh(\tfrac{121}{100}z)+\tfrac{71}{100}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_bianchi_egnell.png}
+\caption{Overview of certified two-sided Bianchi--Egnell stability bounds ($d \ge 3$) and the Gaussian log-Sobolev limit. (a)~Log-log envelope comparing our certified lower bounds (Theorem~\ref{thm:lower}) and exact-$K=2$ / multi-bubble upper bounds (Theorems~\ref{thm:k2-upper}--\ref{thm:multibubble}) against $\frac{4}{d+4}$ and $2 - 2^{1-2/d}$. (b)~Rescaled upper bounds $d\cdot\cBE(d)$ converging smoothly below $4\ln 2$ with a certified $-17.16\%$ gap in the Gaussian LSI limit. (c)~Exact $K=2$ axis correlation $\gamma_0(d,r) + \acrit(d)\gamma_2(d,r) \le 1$, proving $h_0 \equiv 1$ is the global nearest bubble. (d)~Pythagorean--correlation exterior lower-bound profiles $1 - F_d(\tau)/(1+\tau)$ in low dimensions.}\label{fig:overview}
+\end{figure}
+
+\section{Pythagorean--Correlation Globalization and Sign-Changing Reduction}
+
+We begin by proving the regularity, attainment, and flow-continuity properties of the Aubin--Talenti correlation functional $\Phi$ defined in~\eqref{eq:Phi-QBE}.
+
+\begin{lemma}[Properties of the Aubin--Talenti Correlation $\Phi$]\label{lem:Phi-props}
+Let $d \ge 3$ and $p = 2d/(d-2)$. On the unit sphere $\mathcal{S}_p := \{u \in L^p(\Sd) : \|u\|_p = 1\}$:
+\begin{enumerate}
+  \item[\textup{(i)}] \emph{Conformal invariance and $1$-Lipschitz continuity.} $\Phi$ is invariant under the full conformal M\"obius group $\operatorname{Conf}(\Sd)$, takes values in $[0,1]$, and satisfies $|\Phi(u) - \Phi(v)| \le \|u - v\|_p$ for all $u, v \in \mathcal{S}_p$.
+  \item[\textup{(ii)}] \emph{Attainment and orthogonality.} For every $u \in \mathcal{S}_p \cap H^1(\Sd)$ with $u \ge 0$, the supremum in $\Phi(u)$ is strictly attained at an interior point $b_* \in \Bdp$. Pulling back by the M\"obius map sending $b_* \mapsto 0$ produces an aligned function $v = \Phi(u)(1 + w) \ge 0$ with $\|v\|_p = 1$, $\Qd(v) = \Qd(u)$, $d(v) = d(u)$, $\Phi(v) = \Phi(u) > 0$, and $w \in \mathcal{H}_{\ge 2}(\Sd)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Conformal invariance follows from the covariance of $\langle u, h_b \rangle_{\Qd} = \int_{\Sd} u\,h_b^{p-1}\dd\omega$ under M\"obius pullbacks. With $p' = \frac{p}{p-1} = \frac{2d}{d+2}$, we have $\|h_b^{p-1}\|_{p'} = \|h_b\|_p^{p-1} = 1$, so H\"older's inequality yields
+\[
+  |\Phi(u) - \Phi(v)| \;\le\; \sup_{b \in \Bdp}\left|\int_{\Sd}(u - v)\,h_b^{p-1}\dd\omega\right| \;\le\; \|u - v\|_p.
+\]
+(ii) Since $u \ge 0$ and $\|u\|_p = 1$, we have $\Phi(u) \ge \int_{\Sd} u\dd\omega > 0$. As $|b| \to 1^-$, $h_b(\omega)^{p-1} = \bigl(\frac{\sqrt{1-|b|^2}}{1 - b\cdot\omega}\bigr)^{(d+2)/2} \to 0$ for every $\omega \neq b/|b|$, hence almost everywhere on $\Sd$, while $\|h_b^{p-1}\|_{p'} = 1$ stays bounded in the reflexive space $L^{p'}(\Sd)$. Every weakly convergent subsequence therefore has weak limit $0$, so $h_b^{p-1} \rightharpoonup 0$ weakly in $L^{p'}(\Sd)$ as $|b| \to 1^-$, giving $\lim_{|b|\to 1^-}\int_{\Sd} u\,h_b^{p-1}\dd\omega = 0 < \Phi(u)$. Because $b \mapsto \int_{\Sd} u\,h_b^{p-1}\dd\omega$ is continuous on $\Bdp$ by dominated convergence on compact subsets, its supremum is attained at some $b_* \in \Bdp$. Pulling back $b_* \mapsto 0$ yields $v \ge 0$ attaining its maximum at $b = 0$, where $\Phi(v) = \int_{\Sd} v\dd\omega > 0$ and first-order stationarity $\nabla_b|_{b=0}\int_{\Sd} v\,h_b^{p-1}\dd\omega = \frac{d+2}{2}\int_{\Sd} v(\omega)\,\omega\dd\omega = 0$ implies $w := v/\Phi(v) - 1 \in \mathcal{H}_{\ge 2}(\Sd)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:globalization}]
+\textbf{Part (a).} Let $u \in H^1(\Sd)$ be nonnegative with $\|u\|_p = 1$, and denote $E(u) := \Qd(u) - 1 \ge 0$. By~\eqref{eq:dist-pythag}, $d(u) = E(u) + 1 - \Phi(u)^2$. Set $\Phi_* := F_d(\tau_*)^{-1/2} \in (0,1)$, $c_{\mathrm{in}} := \inf_{0 < \tau \le \tau_*} \frac{1 + \tau - F_d(\tau)}{\tau}$, and $c_{\mathrm{ext}} := 1 - \frac{F_d(\tau_*)}{1 + \tau_*}$.
+
+\emph{Case 1: $\Phi(u) \ge \Phi_*$.} By Lemma~\ref{lem:Phi-props}(ii), after M\"obius alignment we write $u = \Phi(1 + w)$ with $w \in \mathcal{H}_{\ge 2}(\Sd)$, $\|1 + w\|_p = \Phi^{-1} \le \Phi_*^{-1}$, $\Qd(u) = \Phi^2(1 + \Qd(w))$, and $d(u) = \Phi^2\Qd(w)$. Hence
+\[
+  Q_{\mathrm{BE}}(u) \;=\; \frac{\Phi^2(1 + \Qd(w)) - 1}{\Phi^2\Qd(w)} \;=\; \frac{1 + \Qd(w) - \|1 + w\|_p^2}{\Qd(w)}.
+\]
+If $\tau := \Qd(w) \le \tau_*$, then $\|1 + w\|_p^2 \le F_d(\tau)$ gives $Q_{\mathrm{BE}}(u) \ge \frac{1 + \tau - F_d(\tau)}{\tau} \ge c_{\mathrm{in}}$. If instead $\tau > \tau_*$, then $\|1 + w\|_p^2 = \Phi^{-2} \le \Phi_*^{-2} = F_d(\tau_*)$ gives
+\[
+  Q_{\mathrm{BE}}(u) \;=\; 1 - \frac{\|1 + w\|_p^2 - 1}{\tau} \;\ge\; 1 - \frac{F_d(\tau_*) - 1}{\tau_*} \;=\; \frac{1 + \tau_* - F_d(\tau_*)}{\tau_*} \;\ge\; c_{\mathrm{in}}.
+\]
+
+\emph{Case 2: $\Phi(u) < \Phi_*$.} Invoke the continuous competing symmetries flow $(u_t)_{t \ge 0} \subset H^1(\Sd)$ of~\cite[Theorem~3.1]{DEFFL2025} (constructed by alternating Brock's continuous Steiner symmetrization~\cite{Brock2000} with Carlen--Loss conformal rotations~\cite{CarlenLoss1990}): $u_0 = u$, $u_t \ge 0$, $\|u_t\|_p = 1$, $t \mapsto \Qd(u_t)$ is non-increasing, $t \mapsto u_t$ is $L^p$-continuous across each Steiner segment, and $\lim_{t\to\infty}\|u_t - 1\|_p = 0$. By Lemma~\ref{lem:Phi-props}(i), $\Phi$ is conformally invariant (hence incurs zero jump at each Carlen--Loss rotation) and $1$-Lipschitz in $L^p(\Sd)$, so $t \mapsto \Phi(u_t)$ is continuous on $[0,\infty)$ with $\Phi(u_0) < \Phi_* < 1 = \lim_{t\to\infty}\Phi(u_t)$. By the Intermediate Value Theorem there exists $t_* > 0$ with $\Phi(u_{t_*}) = \Phi_*$. Aligning $u_{t_*} = \Phi_*(1 + w_*)$ via Lemma~\ref{lem:Phi-props}(ii), we have $F_d(\tau_*) = \Phi_*^{-2} = \|1 + w_*\|_p^2$. Because $F_d$ is strictly increasing on $[0,\tau_*]$, we must have $\Qd(w_*) \ge \tau_*$ (for if $\Qd(w_*) < \tau_*$, then $\|1 + w_*\|_p^2 \le F_d(\Qd(w_*)) < F_d(\tau_*)$, a contradiction). Therefore
+\[
+  E(u) \;\ge\; E(u_{t_*}) \;=\; \Phi_*^2\bigl(1 + \Qd(w_*)\bigr) - 1 \;\ge\; \frac{1 + \tau_*}{F_d(\tau_*)} - 1 \;=:\; E_*.
+\]
+Since $d(u) = E(u) + 1 - \Phi(u)^2 \le E(u) + 1$ and $E \mapsto \frac{E}{E + 1}$ is strictly increasing on $[0,\infty)$, we conclude
+\[
+  Q_{\mathrm{BE}}(u) \;\ge\; \frac{E(u)}{E(u) + 1} \;\ge\; \frac{E_*}{E_* + 1} \;=\; 1 - \frac{F_d(\tau_*)}{1 + \tau_*} \;=\; c_{\mathrm{ext}}.
+\]
+
+\medskip
+\noindent\textbf{Part (b).} Let $u \in H^1(\Sd)$ with $\|u\|_p = 1$, and decompose $u = u_+ - u_-$ with $u_\pm \ge 0$ disjointly supported. Set $\theta := \|u_+\|_p^p \in [0,1]$, so $\|u_-\|_p^p = 1 - \theta$; replacing $u$ by $-u$ if necessary, assume $\theta \in [\frac{1}{2}, 1]$. If $\theta = 1$, then $u \ge 0$ and~\eqref{eq:thm1-sign} holds trivially. Assume $\theta \in [\frac{1}{2}, 1)$.
+Let $g_+ = c_+^* h_{b_+} \in \M$ attain $d(u_+) = \Qd(u_+ - g_+)$ (so $c_+^* = \langle u_+, h_{b_+}\rangle_{\Qd} > 0$ by Lemma~\ref{lem:Phi-props}(ii)). Because $u_+ u_- \equiv 0$ and $\nabla u_+ \cdot \nabla u_- \equiv 0$ a.e., we have $\langle u_+, u_-\rangle_{\Qd} = 0$ and $\Qd(u) = \Qd(u_+) + \Qd(u_-)$, whence
+\begin{equation}\label{eq:sign-dist-ub}
+  d(u) \;\le\; \Qd(u - g_+) \;=\; \Qd(u_+ - g_+) + \Qd(u_-) + 2\langle g_+, u_-\rangle_{\Qd} \;=\; d(u_+) + \Qd(u_-) + 2\langle g_+, u_-\rangle_{\Qd}.
+\end{equation}
+Let $A := \{u_+ = 0\} \subset \Sd$ and $\alpha := \int_A h_{b_+}^p \dd\omega \in [0,1]$. Since $u_-$ is supported on $A$, H\"older's inequality gives
+\[
+  \langle g_+, u_-\rangle_{\Qd} \;=\; c_+^*\int_A u_-\,h_{b_+}^{p-1}\dd\omega \;\le\; c_+^*\,\|u_-\|_p\,\alpha^{1 - 1/p} \;\le\; (1 - \theta)^{1/p}\,\bigl(c_+^*\,\alpha^{1/p}\bigr),
+\]
+where the second inequality uses $\alpha \in [0,1]$ and $1 - \frac{1}{p} > \frac{1}{p}$ (since $p > 2$). On the other hand, $u_+ - g_+ = -c_+^* h_{b_+}$ on $A$, so the sharp Sobolev inequality applied to $u_+ - g_+$ gives
+\[
+  d(u_+) \;=\; \Qd(u_+ - g_+) \;\ge\; \|u_+ - g_+\|_p^2 \;\ge\; \left(\int_A (c_+^* h_{b_+})^p\dd\omega\right)^{2/p} \;=\; (c_+^*)^2\,\alpha^{2/p},
+\]
+so $c_+^*\alpha^{1/p} \le \sqrt{d(u_+)}$. Applying Young's inequality $2(1-\theta)^{1/p}\sqrt{d(u_+)} \le \lambda\,d(u_+) + \lambda^{-1}(1-\theta)^{2/p}$ for arbitrary $\lambda > 0$ inside~\eqref{eq:sign-dist-ub}, and writing $\Qd(u_+) = \theta^{2/p} + e_+$ ($e_+ \ge \cBEp(d)\,d(u_+)$) and $\Qd(u_-) = (1-\theta)^{2/p} + e_-$ ($e_- \ge 0$), we obtain
+\[
+  d(u) \;\le\; \frac{1 + \lambda}{\cBEp(d)}\,e_+ + e_- + \left(1 + \frac{1}{\lambda}\right)(1 - \theta)^{2/p},
+  \qquad E(u) \;=\; \bigl[\theta^{2/p} + (1 - \theta)^{2/p} - 1\bigr] + e_+ + e_-.
+\]
+Set $q := \frac{2}{p} = 1 - \frac{2}{d} \in (0,1)$ and $x := 1 - \theta \in (0, \frac{1}{2}]$. The ratio $f(x) := \frac{1 - (1-x)^q}{x^q}$ has derivative
+\[
+  f'(x) \;=\; \frac{q\,x^{q-1}\bigl[(1-x)^{q-1} - 1\bigr]}{x^{2q}} \;>\; 0 \qquad \forall\,x \in (0, \tfrac{1}{2}]
+\]
+because $q - 1 < 0$ and $0 < 1 - x < 1$. Hence $f(x) \le f(\frac{1}{2}) = 2^q - 1$, which implies
+\[
+  (1 - x)^q + x^q - 1 \;=\; x^q\bigl(1 - f(x)\bigr) \;\ge\; (2 - 2^q)\,x^q \;=\; \kappa_d\,(1 - \theta)^{2/p}.
+\]
+Choosing the optimal balancing parameter $\lambda := \cBEp(d)/\kappa_d$ yields $\frac{1+\lambda}{\cBEp(d)} = \frac{1 + \lambda^{-1}}{\kappa_d} = \frac{1}{\cBEp(d)} + \frac{1}{\kappa_d} > 1$, and therefore $d(u) \le \bigl(\frac{1}{\cBEp(d)} + \frac{1}{\kappa_d}\bigr) E(u)$, proving~\eqref{eq:thm1-sign}.
+\end{proof}
+
+\section{Explicit Low-Dimension and Universal \texorpdfstring{$O(1/d)$}{O(1/d)} Lower Bounds}
+
+We now prove Theorem~\ref{thm:lower} by supplying explicit functions $F_d(\tau)$ to Theorem~\ref{thm:globalization} in two complementary regimes: exact binomial/H\"older bounds for $d \le 12$, and a two-piece Lipschitz decomposition for all $d \ge 3$ with optimal $O(1/d)$ dimensional scaling.
+
+\subsection{Low Dimensions (\texorpdfstring{$d \in \{3, \dots, 10, 12\}$}{d in {3, ..., 10, 12}})}
+
+Let $w \in \mathcal{H}_{\ge 2}(\Sd)$ satisfy $1 + w \ge 0$ and $\tau := \Qd(w)$. By~\eqref{eq:mu-ell} and the sharp Sobolev inequality applied to $w$, we have $\|w\|_2^2 \le \mu_2(d)^{-1}\tau$ and $\|w\|_p^2 \le \tau$, while $\int_{\Sd} w\dd\omega = 0$.
+
+\begin{itemize}
+  \item \textbf{Integer exponents $d = 3, 4, 6$ ($p = 6, 4, 3$):} Expanding $(1 + w)^p$ exactly and interpolating intermediate norms via H\"older's inequality between $L^2$ and $L^p$ ($\|w\|_k^k \le \|w\|_2^{k\theta_k}\|w\|_p^{k(1-\theta_k)}$) gives $\|1+w\|_p^2 \le F_d(\tau) := G_d(\tau)^{2/p}$ with:
+  \begin{align*}
+    G_3(\tau) &= 1 + (9/7)\tau + 20\mu_2(3)^{-3/4}\tau^{3/2} + 15\mu_2(3)^{-1/2}\tau^2 + 6\mu_2(3)^{-1/4}\tau^{5/2} + \tau^3, \\
+    G_4(\tau) &= 1 + \tau + (4/\sqrt{6})\tau^{3/2} + \tau^2, \qquad\qquad G_6(\tau) = 1 + (9/10)\tau + \tau^{3/2}.
+  \end{align*}
+  \item \textbf{Subadditive binomial bound for $d \ge 6$ ($2 < p \le 3$):} For all $t \ge -1$ and $p \in (2,3]$,
+  \begin{equation}\label{eq:subadd-p23}
+    (1 + t)^p \;\le\; 1 + p\,t + \frac{p(p-1)}{2}\,t^2 + t_+^p.
+  \end{equation}
+  Indeed, on $t \in [-1,0]$, $h(t) := 1 + pt + \frac{p(p-1)}{2}t^2 - (1+t)^p$ satisfies $h(0)=h'(0)=h''(0)=0$ and $h'''(t) = -p(p-1)(p-2)(1+t)^{p-3} \le 0$, hence $h(t) \ge 0$; on $t \ge 0$, $g(t) := h(t) + t^p$ satisfies $g(0)=g'(0)=g''(0)=0$ and $g''(t) = p(p-1)[1 + t^{p-2} - (1+t)^{p-2}] \ge 0$ by subadditivity of $x \mapsto x^{p-2}$ for $p - 2 \in (0,1]$. Integrating~\eqref{eq:subadd-p23} yields $G_d(\tau) = 1 + \frac{p}{2}\frac{d}{d+4}\tau + \tau^{p/2}$.
+  \item \textbf{Dimension $d = 5$ ($p = \frac{10}{3}$):} We certify in zero-float \texttt{mpmath.iv} the elementary two-term pointwise bound $(1+t)^{10/3} \le 1 + \frac{10}{3}t + \frac{196}{45}t^2 + \frac{141}{100}t_+^{10/3}$ for all $t \ge -1$ (using $h''(t) > 0$ on $[0, \frac{1}{20}]$, interval subdivision on $[\frac{1}{20}, 12]$, and $(1 + \frac{1}{12})^{10/3} < \frac{141}{100}$ on $[12,\infty)$), yielding $G_5(\tau) = 1 + \frac{196}{45\mu_2(5)}\tau + \frac{141}{100}\tau^{5/3}$.
+\end{itemize}
+
+For each $d \in \{3,4,5,6,7,8,9,10,12\}$, writing $G_d(\tau) = 1 + \alpha_1\tau + R_d(\tau)$, strict concavity of $x \mapsto (1+x)^{2/p}$ implies $\frac{1 + \tau - F_d(\tau)}{\tau} \ge (1 - \frac{2}{p}\alpha_1) - \frac{2}{p}\frac{R_d(\tau)}{\tau}$ on $(0, \tau_*/8]$, while $[\tau_*/8, \tau_*]$ is certified directly by 64-subinterval \texttt{mpmath.iv} evaluation (Claim~\texttt{C02}), proving $\inf_{0 < \tau \le \tau_*} \frac{1 + \tau - F_d(\tau)}{\tau} > c_{\mathrm{ext}} = 1 - \frac{F_d(\tau_*)}{1+\tau_*}$. Applying Theorem~\ref{thm:globalization}(a)--(b) yields all low-dimension bounds in Table~\ref{tab:master}. Moreover, for $d \in \{3,4,6\}$, choosing perfect-square rational thresholds $\tau_* \in \bigl\{(\frac{261}{1000})^2, (\frac{37}{100})^2, (\frac{93}{200})^2\bigr\}$ turns both~\eqref{eq:thm1-global} and~\eqref{eq:thm1-sign} into pure integer inequalities, formalized directly in Lean~4.36.0 (\texttt{cert\_lower\_d3\_exact}, \texttt{cert\_lower\_d4\_exact}, \texttt{cert\_lower\_d6\_exact}, \texttt{cert\_sign\_changing\_d3\_d4\_d6}).
+
+\subsection{Universal All-Dimension \texorpdfstring{$O(1/d)$}{O(1/d)} Bound and Gaussian Limit}
+
+As $d \to \infty$, $p = 2 + \epsilon$ with $\epsilon := 4/(d-2) \to 0^+$, so single-piece bounds double-count $w^2$ and $|w|^p$. To prove Theorem~\ref{thm:lower}(b) with optimal $O(1/d)$ scaling in a completely self-contained, pen-and-paper argument (with zero interval-box subdivisions), fix a cutoff $M > 0$, set $a := 1 + M$, and let $\eta \in (0,1)$. For $w \in \mathcal{H}_{\ge 2}(\Sd)$ with $w \ge -1$ and $\Qd(w) \le \tau$, decompose $w = w_< + w_>$ into the Lipschitz truncation
+\[
+  w_< := \min(w, M) \in [-1, M], \qquad w_> := (w - M)_+ \ge 0.
+\]
+Because $\nabla w_<$ and $\nabla w_>$ have disjoint supports and $w_< = M$ on $\{w > M\}$, we have the exact energy identity
+\begin{equation}\label{eq:2piece-energy}
+  \Qd(w) \;=\; \Qd(w_<) + \Qd(w_>) + 2M\int_{\Sd} w_>\dd\omega.
+\end{equation}
+
+\begin{lemma}[Two-Piece Local Stability and $L^8$ Spherical Projection Control]\label{lem:2piece-local}
+Let $d \ge 3$, $M > 0$, $a = 1 + M$, $\eta \in (0,1)$, and set $A_{\mathrm{sm}}(d) := (a^p - 1 - pM)/M^2$ and $\gamma_{\max}(d) := (1-\eta)\mu_2(d)(p/2) - A_{\mathrm{sm}}(d)$. Suppose $B_p \ge 1$ and $\tau > 0$ satisfy:
+\begin{enumerate}
+  \item[\textup{(i)}] $(a + y)^p - a^p - p\bigl(1 + (1-\eta)M\bigr)y - \gamma_{\max}(d)M^2 - B_p y^p \le 0$ for all $y \ge 0$;
+  \item[\textup{(ii)}] with $m := \tau/(\mu_2(d)M^2) \le 1$,
+  \begin{equation}\label{eq:tau-cond}
+    (1 - \eta)\Bigl[(\mu_2(d) - 1)m + (\mu_2(d) - \mu_1(d))\,105^{1/4}m^{3/4}\Bigr]m^{2/d} + \frac{2}{p}\,B_p\,\tau^{\epsilon/2} \;\le\; 1 - \eta.
+  \end{equation}
+\end{enumerate}
+Then every $w \in \mathcal{H}_{\ge 2}(\Sd)$ with $w \ge -1$ and $\Qd(w) \le \tau$ satisfies $\|1 + w\|_p^2 - 1 \le (1 - \eta)\Qd(w)$, and hence
+\begin{equation}\label{eq:2piece-cglob}
+  \cBEp(d) \;\ge\; \frac{\eta\,\delta}{1 - \eta(1 - \delta)}, \qquad \delta := \frac{(1 - \eta)\tau}{1 + (1 - \eta)\tau}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every $t \in [-1, M]$, the integral identity $\frac{(1+t)^p - 1 - pt}{t^2} = p(p-1)\int_0^1 (1-s)(1+ts)^{p-2}\dd s$ is strictly increasing in $t$, hence $(1+w_<)^p - 1 - pw_< \le A_{\mathrm{sm}}(d)w_<^2$. Adding condition~(i) on $\{w > M\}$ (where $w_<^2 = M^2$) and using $\int_{\Sd} w\dd\omega = 0$ gives
+\begin{equation}\label{eq:2piece-Lp}
+  \int_{\Sd}(1+w)^p\dd\omega - 1 \;\le\; A_{\max}(d)\|w_<\|_2^2 + p(1-\eta)M\int_{\Sd} w_>\dd\omega + B_p\|w_>\|_p^p,
+\end{equation}
+where $A_{\max}(d) := A_{\mathrm{sm}}(d) + \gamma_{\max}(d) = (1-\eta)\mu_2(d)(p/2)$.
+To relate $\|w_<\|_2^2$ to $\Qd(w_<)$, denote by $P_0, P_1$ the orthogonal projections onto $\mathcal{H}_0(\Sd), \mathcal{H}_1(\Sd)$. Since $w = w_< + w_> \in \mathcal{H}_{\ge 2}(\Sd)$, we have $P_0 w_< = -P_0 w_>$ and $P_1 w_< = -P_1 w_>$, so Parseval's identity yields
+\[
+  \mu_2(d)\|w_<\|_2^2 \;\le\; \Qd(w_<) + (\mu_2(d) - 1)\|P_0 w_>\|_2^2 + (\mu_2(d) - \mu_1(d))\|P_1 w_>\|_2^2.
+\]
+Let $E_M := \{w > M\}$. By Markov's inequality, $|E_M| \le \|w\|_2^2 / M^2 \le \tau / (\mu_2(d)M^2) = m$. By Cauchy--Schwarz, $\|P_0 w_>\|_2^2 \le m\|w_>\|_2^2$. For $P_1 w_>$, choosing a unit vector $e \in \Sd$ aligned with $\int w_> \omega\dd\omega$ and applying H\"older's inequality with exponents $(2, 8, 8/3)$ yields
+\[
+  \|P_1 w_>\|_2 \;=\; \int_{E_M} w_>(\omega)\sqrt{d+1}\,(\omega\cdot e)\dd\omega \;\le\; \|w_>\|_2\,\|\sqrt{d+1}\,\omega_1\|_8\,|E_M|^{3/8}.
+\]
+The exact spherical Beta moment satisfies
+\[
+  \mathbb{E}_{\Sd}\bigl[(\sqrt{d+1}\,\omega_1)^8\bigr] \;=\; \frac{105(d+1)^3}{(d+3)(d+5)(d+7)} \;<\; 105 \qquad (\forall\, d \ge 3),
+\]
+so $\|P_1 w_>\|_2^2 \le 105^{1/4}m^{3/4}\|w_>\|_2^2$. Moreover, by H\"older's inequality with $(p/2, d/2)$ and Sobolev on $w_>$, $\|w_>\|_2^2 \le |E_M|^{2/d}\|w_>\|_p^2 \le m^{2/d}\Qd(w_>)$, while $\|w_>\|_p^p \le \Qd(w_>)^{p/2} \le \tau^{\epsilon/2}\Qd(w_>)$. Substituting these bounds into~\eqref{eq:2piece-Lp}, applying concavity $\|1+w\|_p^2 - 1 \le (2/p)\bigl(\int(1+w)^p - 1\bigr)$, and comparing term-by-term with~\eqref{eq:2piece-energy} via~\eqref{eq:tau-cond} yields $\|1+w\|_p^2 - 1 \le (1-\eta)\Qd(w)$. Applying Theorem~\ref{thm:globalization}(a) with $F_d(t) = 1 + (1-\eta)t$ on $[0,\tau]$ gives~\eqref{eq:2piece-cglob}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}(b)--(c)]
+For every $d \in \{3,\dots,9\}$, Table~\ref{tab:master} directly verifies $d\,\cBE(d) \ge \min_{3 \le k \le 9} k\,\cBE(k) \ge 9 \times 0.001115 = 0.010035 > 10^{-5}$. It therefore suffices to establish $\cBE(d) \ge 10^{-5}/d$ for every $d \ge 10$, i.e., every $\epsilon = 4/(d-2) \in (0, 1/2]$. Fix the rational parameters
+\[
+  M := 7/20, \quad a := 27/20, \quad \theta := 3/2, \quad s := 1/5 \;(u_0 = 27/4), \quad \eta := \frac{1}{4d} = \frac{\epsilon}{16 + 8\epsilon},
+\]
+and the uniform energy threshold $\tau := 1/24000$ (with $r := \sqrt{\tau} = 1/(40\sqrt{15})$). Note the exact cancellation $p\,\eta\,M = (2+\epsilon)\frac{\epsilon}{8(2+\epsilon)}M = (M/8)\epsilon$.
+
+\medskip
+\noindent\textbf{Step 1: Two-tangent reduction of Lemma~\ref{lem:2piece-local}(i) for all $y \ge 0$ and $\epsilon \in (0,1/2]$.}
+Write
+\[
+  (a+y)^p - a^p - y^p - p(a - \eta M)y \;=\; (a^2 + 2ay)(a+y)^\epsilon - a^{2+\epsilon} - (2+\epsilon)ay + \frac{M}{8}\epsilon y + y^2\bigl[(a+y)^\epsilon - y^\epsilon\bigr].
+\]
+Since $t \mapsto t^\epsilon$ is strictly concave on $(0,\infty)$, its tangent at $\theta = 3/2$ gives $(a+y)^\epsilon \le \alpha_0 + \alpha_1 y$, where $\alpha_0 := (1-\epsilon)\theta^\epsilon + \epsilon\theta^{\epsilon-1}a = \theta^\epsilon(1 - \epsilon/10)$ and $\alpha_1 := \epsilon\theta^{\epsilon-1}$. Likewise, concavity of $u \mapsto (1+u)^\epsilon$ at $u_0 = 27/4$ ($1 + u_0 = 31/4$) gives for all $y > 0$
+\[
+  y^2\bigl[(a+y)^\epsilon - y^\epsilon\bigr] \;=\; y^p\Bigl[\bigl(1 + a/y\bigr)^\epsilon - 1\Bigr] \;\le\; Q_p(\epsilon)\,y^p + P_{1\epsilon}(\epsilon)\,y^{1+\epsilon},
+\]
+where $Q_p(\epsilon) := (31/4)^\epsilon(1 - \frac{27}{31}\epsilon) - 1 > 0$ and $P_{1\epsilon}(\epsilon) := \frac{27}{155}\epsilon(31/4)^\epsilon$ (holding trivially at $y = 0$). Combining both tangents and applying convexity $y^{1+\epsilon} = y^{(1-\epsilon)\cdot 1 + \epsilon\cdot 2} \le (1-\epsilon)y + \epsilon y^2$ yields, for every $y \ge 0$,
+\[
+  (a+y)^p - a^p - y^p - p(a-\eta M)y \;\le\; a^2(\alpha_0 - a^\epsilon) + P_{\mathrm{tot}}(\epsilon)\,y + Q_{\mathrm{tot}}(\epsilon)\,y^2 + Q_p(\epsilon)\,y^p,
+\]
+where $C_y(\epsilon) := a^2\alpha_1 + 2a(\alpha_0 - 1) - \epsilon a + (M/8)\epsilon$, $Q_2(\epsilon) := 2a\alpha_1 = (9/5)\epsilon(3/2)^\epsilon$, $P_{\mathrm{tot}} := C_y + (1-\epsilon)P_{1\epsilon}$, and $Q_{\mathrm{tot}} := Q_2 + \epsilon P_{1\epsilon}$.
+
+When we subtract the constant cost $a^2(\alpha_0 - a^\epsilon)$ from $\gamma_{\max}(d)M^2$, the $a^{2+\epsilon}$ terms cancel identically. Using $\mu_2(d)(p/2) = (1+\epsilon)(1 + \frac{3}{2}\epsilon)$ and the exact identity $(1 - \frac{\epsilon}{16+8\epsilon})(1 + \frac{5}{2}\epsilon + \frac{3}{2}\epsilon^2) = \frac{13}{16} + \frac{19}{8}\epsilon + \frac{21}{16}\epsilon^2 + \frac{1}{4(2+\epsilon)}$, the remaining budget $G(\epsilon) := \gamma_{\max}(d)M^2 - a^2(\alpha_0 - a^\epsilon)$ equals
+\[
+  G(\epsilon) \;=\; M^2\!\left(\frac{13}{16} + \frac{19}{8}\epsilon + \frac{21}{16}\epsilon^2 + \frac{1}{4(2+\epsilon)}\right) + 1 + (2+\epsilon)M - a^2\!\left(\frac{3}{2}\right)^{\!\epsilon}\!\left(1 - \frac{\epsilon}{10}\right),
+\]
+with $G(0) = 0$. Differentiating twice on $[0, 1/2]$,
+\[
+  G''(\epsilon) \;\ge\; M^2\!\left(\frac{21}{8} + \frac{1}{2(5/2)^3}\right) - a^2\left(\frac{3}{2}\right)^{\!1/2}\!\left(\ln\frac{3}{2}\right)\!\left(\ln\frac{3}{2} - \frac{1}{5}\right) \;>\; 0.1395 \;>\; \frac{139}{1000},
+\]
+and $G'(0) = \frac{39}{16}M^2 + M - a^2(\ln\frac{3}{2} - \frac{1}{10}) = 0.0918835\dots > G_{\mathrm{lo}} := 0.09188$. By Taylor's theorem and concavity of $\epsilon \mapsto \ln(1 + c\epsilon)$ on $[0, 1/2]$,
+\begin{equation}\label{eq:G-lower}
+  \frac{G(\epsilon)}{\epsilon} \;\ge\; G_{\mathrm{lo}} + \frac{139}{2000}\epsilon \;\ge\; G_{\mathrm{lo}}\,e^{\lambda_G\epsilon}, \qquad \lambda_G := 2\ln\!\left(1 + \frac{139}{4000\,G_{\mathrm{lo}}}\right) \approx 0.64157.
+\end{equation}
+
+Now split $G(\epsilon) = G_1 + G_2$ with $G_2 := \frac{\epsilon}{4p}G(\epsilon)$ and $G_1 := (1 - \frac{\epsilon}{4p})G(\epsilon)$. Completing the square gives $P_{\mathrm{tot}} y \le G_1 + \frac{P_{\mathrm{tot}}^2}{4G_1}y^2$, so $P_{\mathrm{tot}}y + Q_{\mathrm{tot}}y^2 \le G_1 + Q_{\mathrm{eff}}y^2$ with $Q_{\mathrm{eff}} := Q_{\mathrm{tot}} + P_{\mathrm{tot}}^2/(4G_1)$. Applying weighted AM--GM with exponents $(p/\epsilon, p/2)$ to $Q_{\mathrm{eff}}y^2$ at scale $\nu := (Q_{\mathrm{eff}}\epsilon/(pG_2))^{\epsilon/2} = (4Q_{\mathrm{eff}}/G)^{\epsilon/2}$ (where both $\epsilon$ and $p$ cancel) yields $Q_{\mathrm{eff}}y^2 \le G_2 + B_{\mathrm{quad}}(\epsilon)y^p$ with $B_{\mathrm{quad}}(\epsilon) := \frac{2}{p}Q_{\mathrm{eff}}(4Q_{\mathrm{eff}}/G)^{\epsilon/2}$. Thus Lemma~\ref{lem:2piece-local}(i) holds for every $d \ge 10$ with
+\[
+  B_p(\epsilon) \;:=\; 1 + Q_p(\epsilon) + B_{\mathrm{quad}}(\epsilon) \;=\; \left(\frac{31}{4}\right)^{\!\epsilon}\!\left(1 - \frac{27}{31}\epsilon\right) + \frac{2}{p}\,Q_{\mathrm{eff}}(\epsilon)\left(\frac{4\,Q_{\mathrm{eff}}(\epsilon)}{G(\epsilon)}\right)^{\!\epsilon/2} \;>\; 1.
+\]
+
+\medskip
+\noindent\textbf{Step 2: Elementary single-exponential envelopes on $[0, 1/2]$.}
+We bound $Q_{\mathrm{eff}}(\epsilon)/\epsilon$ on $[0, 1/2]$ using only two one-line tools: (i)~trapezoidal convexity $\frac{\theta^\epsilon - 1}{\epsilon} = \ln\theta\int_0^1 \theta^{t\epsilon}\dd t \le \frac{\ln\theta}{2}(1 + \theta^\epsilon)$ and log-concavity of $A_1\theta^\epsilon - B_1$ ($A_1 > B_1 > 0$); and (ii)~H\"older's inequality for positive exponential sums on $[0, E]$ ($E := 1/2$), $\sum_j u_j e^{\lambda_j \epsilon} \le (\sum_j u_j)\exp\!\bigl(\frac{\epsilon}{E}\ln\frac{\sum_j u_j e^{\lambda_j E}}{\sum_j u_j}\bigr)$. Specifically:
+\begin{itemize}
+  \item $C_y(\epsilon)/\epsilon \le A_1\theta^\epsilon - B_1 \le (A_1 - B_1)e^{\lambda_1\epsilon}$, where $A_1 = \frac{a^2}{\theta} + a\ln\theta - \frac{a}{5}$, $B_1 = a - \frac{M}{8} - a\ln\theta > 0$, and $\lambda_1 = \frac{A_1\ln\theta}{A_1 - B_1}$. Using $1-\epsilon \le e^{-\epsilon}$ and H\"older on $[0, 1/2]$ gives $P_{\mathrm{tot}}(\epsilon)/\epsilon \le P_0 e^{\lambda_P\epsilon}$ ($P_0 \approx 0.90770$, $\lambda_P \approx 0.86969$).
+  \item Using $\epsilon \le \frac{20}{7}(e^{\frac{7}{20}\epsilon} - 1)$ and $(31/4)^\epsilon \ge (3/2)^\epsilon$, we have $Q_{\mathrm{tot}}(\epsilon)/\epsilon \le (\frac{9}{5} - \frac{108}{217})(\frac{3}{2})^\epsilon + \frac{108}{217}(\frac{31}{4}e^{7/20})^\epsilon \le Q_0 e^{\lambda_Q\epsilon}$ on $[0, 1/2]$ ($Q_0 = 9/5$, $\lambda_Q \approx 1.17901$).
+  \item Since $(1 - \frac{\epsilon}{8+4\epsilon})^{-1} = 1 + \frac{\epsilon}{8+3\epsilon} \le e^{\epsilon/8}$, combining~\eqref{eq:G-lower} with H\"older on $[0, 1/2]$ yields
+  \[
+    \frac{Q_{\mathrm{eff}}(\epsilon)}{\epsilon} \;\le\; A_0\,e^{\lambda_{\mathrm{eff}}\epsilon} \qquad (\forall\,\epsilon \in (0, 1/2]), \qquad A_0 \approx 4.04183, \quad \lambda_{\mathrm{eff}} \approx 1.20337.
+  \]
+\end{itemize}
+
+\medskip
+\noindent\textbf{Step 3: One-line concavity verification of Lemma~\ref{lem:2piece-local}(ii) for all $\epsilon \in (0, 1/2]$.}
+On $[0, 1/2]$, convexity of $\ln\frac{2}{2+\epsilon}$ gives $\frac{2}{2+\epsilon} \le e^{-k_2\epsilon}$ with $k_2 := 2\ln(5/4)$, while $1 - \frac{27}{31}\epsilon \le e^{-(27/31)\epsilon}$. Setting $b_{\max} := \sqrt{4A_0/G_{\mathrm{lo}}}\,e^{(\lambda_{\mathrm{eff}}-\lambda_G)/4}\,r \approx 0.09854 < 1$, we have $\sqrt{4Q_{\mathrm{eff}}(\epsilon)/G(\epsilon)}\,r \le b_{\max}$ throughout $(0, 1/2]$. Meanwhile $m \le m_{\mathrm{hi}} := \tau/M^2$, $m^{2/d} \le 1$, $\mu_2 - 1 = \epsilon(\frac{3}{2} + \frac{5\epsilon}{4+2\epsilon}) \le 2\epsilon$, $\mu_2 - \mu_1 = \epsilon(1 + \frac{\epsilon}{2+\epsilon}) \le \frac{6}{5}\epsilon$, and $\eta \le \epsilon/16$ on $(0, 1/2]$. Multiplying $B_p(\epsilon)$ by $\tau^{\epsilon/2} = r^\epsilon$ therefore gives, for every $\epsilon \in (0, 1/2]$,
+\[
+  \mathrm{LHS}_{\eqref{eq:tau-cond}} + \eta \;\le\; H(\epsilon) \;:=\; e^{-c_1\epsilon} + A_0\,\epsilon\,e^{-c_2\epsilon} + \gamma\,\epsilon,
+\]
+with $c_1 := k_2 + \ln\frac{4}{31 r} + \frac{27}{31} \approx 4.31247$, $c_2 := 2k_2 - \lambda_{\mathrm{eff}} - \ln b_{\max} \approx 2.00652$, and $\gamma := \frac{1}{16} + 2 m_{\mathrm{hi}} + \frac{6}{5}\cdot 105^{1/4} m_{\mathrm{hi}}^{3/4} \approx 0.07280$. Notice $H(0) = 1$, and define $K(\epsilon) := e^{c_2\epsilon}H'(\epsilon) = -c_1 e^{-(c_1-c_2)\epsilon} + A_0(1 - c_2\epsilon) + \gamma e^{c_2\epsilon}$. On $[0, 1/2]$,
+\[
+  K''(\epsilon) \;=\; -c_1(c_1-c_2)^2 e^{-(c_1-c_2)\epsilon} + \gamma c_2^2 e^{c_2\epsilon} \;\le\; -c_1(c_1-c_2)^2 e^{-(c_1-c_2)/2} + \gamma c_2^2 e^{c_2/2} \;<\; -6.43 \;<\; 0,
+\]
+so $K$ is strictly concave on $[0, 1/2]$. Hence its tangent line at $\epsilon_0 = 1/10$ bounds $K$ from above throughout $[0, 1/2]$: evaluating at the endpoints $\epsilon = 0$ and $\epsilon = 1/2$ yields, for all $\epsilon \in [0, 1/2]$,
+\[
+  K(\epsilon) \;\le\; K(1/10) + K'(1/10)\,(\epsilon - 1/10) \;\le\; \max(-0.10104,\; -0.11860) \;<\; -0.101 \;<\; 0.
+\]
+Thus $H'(\epsilon) < 0$ everywhere on $[0, 1/2]$, so $H(\epsilon) < H(0) = 1$ for every $\epsilon \in (0, 1/2]$ (every $d \ge 10$). Every constant in Steps~1--3 is independently enclosed in 30-digit \texttt{mpmath.iv} (Claim~\texttt{C03}, zero subdivision boxes). By~\eqref{eq:2piece-cglob} and Theorem~\ref{thm:globalization}(b), for every $d \ge 10$ ($1 - \eta \ge 39/40$, $d\kappa_d \ge 10\kappa_{10} > 2.588$),
+\[
+  d\,\cBEp(d) \;\ge\; \frac{1}{4}\frac{(39/40)\tau}{1 + \tau} \;>\; 1.01558 \times 10^{-5}, \qquad d\,\cBE(d) \;\ge\; 1.01557 \times 10^{-5} \;>\; 10^{-5},
+\]
+proving~\eqref{eq:thm2-unif} for every integer $d \ge 3$.
+
+For Part~(c), fix $N \ge 1$ and $g \in C_c^\infty(\R^N)$ supported in $\{|x| \le R\}$ with $\|g\|_{L^2(\gamma_N)} = 1$. Following~\cite{Beckner1993} and~\cite[Section~4]{DEFFL2025}, lift $g$ to $\Sd$ ($d > N$) via $u_d(\omega) := g(\sqrt{d+1}\,\omega')$, where $\omega' = (\omega_1,\dots,\omega_N)$. As $d \to \infty$, $\sqrt{d+1}\,\omega' \Rightarrow \gamma_N$, giving $\Qd(u_d) \to \|g\|_{L^2(\gamma_N)}^2$ and
+\[
+  d\bigl(\Qd(u_d) - \|u_d\|_p^2\bigr) \;\longrightarrow\; 4\int_{\R^N}|\nabla g|^2\dd\gamma_N - 2\Ent_{\gamma_N}(g^2).
+\]
+To lower-bound $\liminf_{d\to\infty} d(u_d)$, let $b_d = (b_d', b_d'') \in \Bdp$ be any sequence with $b_d' \in \R^N$ and $b_d'' \in \R^{d+1-N}$. By Lemma~\ref{lem:funk-hecke}(ii) (proved independently in Section~4 below), $\gamma_0(d, r) \le \bigl(\frac{2\sqrt{1-r^2}}{1+\sqrt{1-r^2}}\bigr)^{(d-2)/2} = \bigl(1 - \frac{r^2}{(1+\sqrt{1-r^2})^2}\bigr)^{(d-2)/2} \le \exp\bigl(-\frac{d-2}{8}r^2\bigr)$ for all $r \in [0,1)$. Since $h_{b_d}^{p-1} > 0$,
+\[
+  \left|\langle u_d, h_{b_d}\rangle_{\Qd}\right| \;\le\; \|g\|_\infty\int_{\Sd} h_{b_d}^{p-1}\dd\omega \;=\; \|g\|_\infty\,\gamma_0(d, |b_d|) \;\le\; \|g\|_\infty \exp\!\left(-\frac{d-2}{8}|b_d|^2\right),
+\]
+which vanishes along any subsequence with $\sqrt{d+1}\,|b_d| \to \infty$. On any bounded subsequence $\sqrt{d+1}\,|b_d| \le M$, write $b_d = \frac{2}{\sqrt{d+1}}(c_d', c_d'')$ with $c_d' \to c' \in \R^N$ and $|c_d''| \to \tau \ge 0$; by rotational invariance in the last $d+1-N$ coordinates we may set $c_d'' = (\tau_d, 0, \dots, 0)$ with $\tau_d \to \tau$. On $\{|\sqrt{d+1}\omega'| \le R\}$, for all large $d$ we have $|b_d| \le \frac{1}{2}$, so $-\ln(1-u) \le 2u$ ($u \in [0,\frac{1}{2}]$) and $(1 - z^2/(d+1))^{(d-2)/2} \le e^{-\frac{d-2}{2(d+1)}z^2}$ provide an integrable Gaussian majorant for $h_{b_d}^{p-1}$. Dominated convergence and independence of $X' \sim \gamma_N$ and $X_{N+1} \sim \gamma_1$ then yield
+\[
+  \langle u_d, h_{b_d}\rangle_{\Qd} \;\longrightarrow\; \mathbb{E}\bigl[g(X') e^{c'\cdot X' - |c'|^2}\bigr]\,\mathbb{E}\bigl[e^{\tau X_{N+1} - \tau^2}\bigr] \;=\; e^{-\tau^2/2}\,\mathbb{E}\bigl[g(X') e^{c'\cdot X' - |c'|^2}\bigr].
+\]
+Because $e^{-\tau^2/2} \le 1$, taking the supremum over $b \in \Bdp$ gives
+\[
+  \limsup_{d\to\infty}\sup_{b\in\Bdp}\bigl|\langle u_d, h_b\rangle_{\Qd}\bigr| \;\le\; \sup_{c\in\R^N}\bigl|\langle g, e^{c\cdot x - |c|^2}\rangle_{L^2(\gamma_N)}\bigr|,
+\]
+and hence
+\[
+  \liminf_{d\to\infty} d(u_d) \;\ge\; \|g\|_{L^2(\gamma_N)}^2 - \sup_{c\in\R^N}\langle g, e^{c\cdot x - |c|^2}\rangle_{L^2(\gamma_N)}^2 \;=\; \inf_{a\in\R,\, c\in\R^N}\int_{\R^N}\bigl|g(x) - a\,e^{c\cdot x}\bigr|^2\dd\gamma_N(x),
+\]
+using $\|e^{c\cdot x}\|_{L^2(\gamma_N)} = e^{|c|^2}$. Dividing~\eqref{eq:thm2-unif} by $2$ and letting $d \to \infty$ gives~\eqref{eq:thm2-lsi} with $\kappa_{\mathrm{LSI}} \ge 5\times 10^{-6}$ for all $g \in C_c^\infty(\R^N)$, extending to all $g \in H^1(\R^N, \gamma_N)$ by standard density (see~\cite[Section~4]{DEFFL2025}).
+\end{proof}
+
+\section{Exact \texorpdfstring{$K=2$}{K=2} Optimality Threshold and Multi-Bubble Upper Bounds}
+
+We now turn to sharp certified upper bounds on $\cBE(d)$. Both Theorems~\ref{thm:k2-upper} and~\ref{thm:multibubble} rest on the exact Funk--Hecke spectral decomposition of the Aubin--Talenti bubble kernel $h_{r\eta}^{p-1}$ on $\Sd$.
+
+\begin{lemma}[Exact Funk--Hecke Eigenvalues and Gauss Quadratic Transformation]\label{lem:funk-hecke}
+For every $d \ge 3$, $k \ge 0$, and $r \in [0,1)$, let $\phi_k(t) := C_k^{(d-1)/2}(t)/C_k^{(d-1)/2}(1)$ be the normalized degree-$k$ Gegenbauer polynomial on $\Sd$. Then for any unit vector $\eta \in \Sd$,
+\begin{equation}\label{eq:funk-hecke}
+  \int_{\Sd} \phi_k(\omega\cdot e_0)\,h_{r\eta}(\omega)^{p-1}\dd\omega \;=\; \gamma_k(d, r)\,\phi_k(\eta\cdot e_0),
+\end{equation}
+where, with $z := r^2 \in [0,1)$ and $x := \sqrt{1 - r^2} \in (0,1]$,
+\begin{equation}\label{eq:gamma-k-exact}
+  \gamma_k(d, r) \;=\; \frac{\bigl(\frac{d+2}{2}\bigr)_k}{2^k\bigl(\frac{d+1}{2}\bigr)_k}\,r^k\,(1 - z)^{\frac{d-2}{4}}\,{}_2F_1\!\left(\frac{k}{2} + \frac{d-2}{4},\; \frac{k}{2} + \frac{d}{4};\; k + \frac{d+1}{2};\; z\right) \;\ge\; 0.
+\end{equation}
+Furthermore, for $k = 0$:
+\begin{enumerate}
+  \item[\textup{(i)}] $\gamma_0(d, r)$ is strictly decreasing in $r \in [0,1)$ for every $d \ge 3$;
+  \item[\textup{(ii)}] $\gamma_0(d, r)$ satisfies the exact Gauss quadratic transformation
+  \begin{equation}\label{eq:gauss-quad}
+    \gamma_0(d, r) \;=\; \left(\frac{2x}{1 + x}\right)^{\frac{d-2}{2}} {}_2F_1\!\left(\frac{d-2}{2},\; -\frac{1}{2};\; \frac{d+1}{2};\; w\right), \qquad w := \frac{1 - x}{1 + x} \in [0,1),
+  \end{equation}
+  whose series $1 - \sum_{m=1}^\infty c_m(d)\,w^m$ has strictly positive $c_m(d)$ with $c_{m+1}(d)/c_m(d) < 1$ for all $d \ge 3$ and $m \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Rodrigues' formula for $\phi_k(t)$ with spherical weight $c_d(1-t^2)^{(d-2)/2}\dd t$, integrating by parts $k$ times against $(1-rt)^{-(d+2)/2}$, expanding in even powers of $rt$, and applying Euler's transformation ${}_2F_1(\alpha,\beta;\gamma;z) = (1-z)^{\gamma-\alpha-\beta}{}_2F_1(\gamma-\alpha,\gamma-\beta;\gamma;z)$ (with $\gamma-\alpha-\beta = -1$) yields~\eqref{eq:gamma-k-exact}.
+For~(i), write $\gamma_0(d,r) = (1-z)^{\frac{d-2}{4}}\sum_{m=0}^\infty \beta_m z^m$ with $\beta_m = \frac{(\frac{d-2}{4})_m(\frac{d}{4})_m}{(\frac{d+1}{2})_m m!}$. Differentiating in $z$, the coefficient of $z^m$ in $(1-z)\sum_{j\ge 1} j\beta_j z^{j-1} - \frac{d-2}{4}\sum_{j\ge 0}\beta_j z^j$ is
+\[
+  (m+1)\beta_{m+1} - \left(m + \frac{d-2}{4}\right)\beta_m \;=\; \left(m + \frac{d-2}{4}\right)\beta_m \left(\frac{\frac{d}{4} + m}{\frac{d+1}{2} + m} - 1\right) \;<\; 0 \qquad (\forall\, m \ge 0,\; d \ge 3),
+\]
+proving $\frac{\dd}{\dd z}\gamma_0(d,\sqrt{z}) < 0$ everywhere on $[0,1)$.
+For~(ii), applying Gauss's quadratic transformation ${}_2F_1(\alpha, \alpha+\frac{1}{2}; \gamma; z) = \bigl(\frac{1+\sqrt{1-z}}{2}\bigr)^{-2\alpha}{}_2F_1\bigl(2\alpha, 2\alpha-\gamma+1; \gamma; \frac{1-\sqrt{1-z}}{1+\sqrt{1-z}}\bigr)$ with $\alpha = \frac{d-2}{4}$ and $\gamma = \frac{d+1}{2}$ yields $2\alpha - \gamma + 1 = -\frac{1}{2}$ and~\eqref{eq:gauss-quad}. Since $(-\frac{1}{2})_m < 0$ for every $m \ge 1$, all terms $m \ge 1$ are negative with positive coefficients $c_m(d)$ satisfying
+\[
+  \frac{c_{m+1}(d)}{c_m(d)} \;=\; \frac{(\frac{d-2}{2} + m)(m - \frac{1}{2})}{(\frac{d+1}{2} + m)(m + 1)} \;<\; 1 \qquad (\forall\, d \ge 3,\; m \ge 1),
+\]
+Both inequalities are formally verified in Lean~4.36.0 (see Table~\ref{tab:lean}).
+\end{proof}
+
+\subsection{Exact \texorpdfstring{$K=2$}{K=2} Optimality Threshold and Rational Upper Bounds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k2-upper}]
+Since $\phi_2(t) = \frac{(d+1)t^2 - 1}{d} \in [-\frac{1}{d}, 1]$ and $a \le \acrit(d) = \frac{(d-2)(d+3)}{2(d+4)} < \frac{d}{2}$ for all $d \ge 3$ (\texttt{acrit\_positivity\_all\_d}), we have $u_{d,a}(\omega) \ge 1 - \frac{a}{d} > \frac{1}{2} > 0$.
+By Lemma~\ref{lem:funk-hecke}, for any $b = r\eta \in \Bdp$ ($r \in [0,1)$, $\eta \in \Sd$),
+\[
+  \langle u_{d,a}, h_{r\eta}\rangle_{\Qd} \;=\; \gamma_0(d, r) + a\,\gamma_2(d, r)\,\phi_2(\eta\cdot e_0).
+\]
+Because $\gamma_0(d, r) > 0$, $\gamma_2(d, r) \ge 0$, $a \ge 0$, and $-\frac{1}{d} \le \phi_2(s) \le 1$ (attaining $+1$ at $s = \pm 1$), we have $|\gamma_0 + a\gamma_2\phi_2(s)| \le \gamma_0 + a\gamma_2$ for all $s \in [-1,1]$. Indeed, if $\gamma_0 + a\gamma_2\phi_2(s) < 0$, then $|\gamma_0 + a\gamma_2\phi_2(s)| \le \frac{a}{d}\gamma_2 - \gamma_0 < a\gamma_2 < \gamma_0 + a\gamma_2$. Thus it suffices to prove that for $a = \acrit(d)$ and all $z = r^2 \in [0,1)$,
+\begin{equation}\label{eq:k2-series-goal}
+  \gamma_0(d, \sqrt{z}) + \acrit(d)\,\gamma_2(d, \sqrt{z}) \;\le\; 1.
+\end{equation}
+Multiplying~\eqref{eq:k2-series-goal} by $(1-z)^{-\frac{d-2}{4}} = \sum_{m=0}^\infty R_m z^m$, where $R_m := \frac{(\frac{d-2}{4})_m}{m!} > 0$, we compare the coefficient of $z^m$ on both sides. At $m = 0$ both sides equal $1$. For $m \ge 1$, factoring out $R_m$ from~\eqref{eq:gamma-k-exact} (using $(\frac{d+2}{4})_{m-1} = (\frac{d-2}{4})_m / \frac{d-2}{4}$, $(\frac{d+4}{4})_{m-1} = (\frac{d}{4})_m / \frac{d}{4}$, and $(\frac{d+5}{2})_{m-1} = (\frac{d+1}{2})_m (\frac{d+1}{2}+m) / (\frac{d+1}{2}\frac{d+3}{2})$) reduces the $z^m$-coefficient ratio to
+\[
+  T_m(d) \;:=\; \frac{\bigl(\frac{d}{4}\bigr)_m}{\bigl(\frac{d+1}{2}\bigr)_m}\,B_m(d), \qquad B_m(d) := 1 + \frac{(d+2)(d+3)\,m}{d(d + 1 + 2m)}.
+\]
+At $m = 1$, $T_1(d) = \frac{d}{2(d+1)}\bigl(1 + \frac{d+2}{d}\bigr) = 1$ identically (\texttt{thm3\_m1\_exact}). For every $m \ge 1$,
+\[
+  \frac{B_{m+1}(d)}{B_m(d)} \;\le\; \frac{(m+1)(d + 1 + 2m)}{m(d + 3 + 2m)},
+\]
+so the factor $(d + 1 + 2m)$ cancels against $\frac{(\frac{d}{4})_{m+1}/(\frac{d+1}{2})_{m+1}}{(\frac{d}{4})_m/(\frac{d+1}{2})_m} = \frac{d + 4m}{2(d + 1 + 2m)}$, yielding
+\[
+  \frac{T_{m+1}(d)}{T_m(d)} \;\le\; \frac{(m+1)(d + 4m)}{2m(d + 3 + 2m)} \;<\; 1 \qquad (\forall\, d \ge 3,\; m \ge 1),
+\]
+since $(m+1)(d+4m) - 2m(d+3+2m) = -(m-1)d - 2m < 0$. By induction on $m$, $T_m(d) \le 1$ for every $d \ge 3$ and $m \ge 1$ (strictly for $m \ge 2$, formalized completely in Lean~4.36.0 as \texttt{thm3\_all\_m\_le\_one}). This establishes~\eqref{eq:k2-series-goal} and~\eqref{eq:thm3-exact-dist} using $\|\phi_2\|_2^2 = \frac{2}{d(d+3)}$.
+
+Finally, for $d \in \{3,4,6\}$, $p \in \{6,4,3\}$ is an integer, so $M_p := \int_{\Sd} u_{d,\acrit}^p\dd\omega = \sum_{k=0}^p \binom{p}{k}(1 - \frac{\acrit}{d})^{p-k}(\frac{(d+1)\acrit}{d})^k \mathbb{E}_{\Sd}[t^{2k}]$ and $\Qd(u_{d,\acrit})$ are exact rationals:
+\begin{align*}
+  d=3: &\quad \acrit = 3/7,\quad \mathcal{Q}_3 = 26/21,\quad M_6 = 162996/117649, \\
+  d=4: &\quad \acrit = 7/8,\quad \mathcal{Q}_4 = 85/64,\quad M_4 = 379375/270336, \\
+  d=6: &\quad \acrit = 9/5,\quad \mathcal{Q}_6 = 7/5,\quad\; M_3 = 392/275.
+\end{align*}
+Clearing roots and denominators verifies $Q_{\mathrm{BE}}(u_{d,\acrit}) \le U_d$ in pure integer arithmetic (Claim~\texttt{C01} and Lean theorems \texttt{cert\_upper\_K2\_d3}, \texttt{cert\_upper\_K2\_d4}, \texttt{cert\_upper\_K2\_d6}).
+\end{proof}
+
+\subsection{Collinear Axis-Reduction and Multi-Bubble Upper Bounds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:multibubble}]
+\textbf{Part (a).} By conformal invariance of the inner product $\langle h_{b_1}, h_{b_2}\rangle_{\Qd}$, for any $b_1, b_2 \in \Bdp$ we have $\langle h_{b_1}, h_{b_2}\rangle_{\Qd} = \gamma_0(d, \tilde{r})$, where the hyperbolic invariant is
+\[
+  x(b_1, b_2) \;:=\; \sqrt{1 - \tilde{r}^2} \;=\; \frac{\sqrt{(1 - |b_1|^2)(1 - |b_2|^2)}}{1 - b_1 \cdot b_2} \;\in\; (0,1].
+\]
+Write any $b \in \Bdp$ as $b = s e_0 + b_\perp$ with $b_\perp \perp e_0$ and $s^2 + |b_\perp|^2 < 1$. For every collinear center $b_j = r_j e_0$,
+\[
+  x(b, r_j e_0) \;=\; \frac{\sqrt{(1 - s^2 - |b_\perp|^2)(1 - r_j^2)}}{1 - s r_j} \;\le\; \frac{\sqrt{(1 - s^2)(1 - r_j^2)}}{1 - s r_j} \;=\; x(s e_0, r_j e_0),
+\]
+with strict inequality whenever $b_\perp \neq 0$. By Lemma~\ref{lem:funk-hecke}(i), $\gamma_0(d, \sqrt{1 - x^2})$ is strictly increasing in $x \in (0,1]$. Because every weight $c_j > 0$, setting $b_\perp = 0$ strictly increases every term in $\langle u, h_b\rangle_{\Qd} = \sum_{j=1}^m c_j \langle h_{r_j e_0}, h_b\rangle_{\Qd}$ simultaneously. Moreover, for $s > \max_j r_j$, each $x(s e_0, r_j e_0)$ is strictly decreasing in $s$ (its logarithmic derivative is $\frac{r_j - s}{(1-s^2)(1-sr_j)} < 0$), and symmetrically increasing for $s < \min_j r_j$. Hence the global supremum over $\Bdp$ is attained at $b = s_* e_0$ with $s_* \in [\min_j r_j, \max_j r_j]$.
+
+\medskip
+\noindent\textbf{Part (b).} For $u_{r,\alpha} = h_{r e_0} + \alpha h_0 + h_{-r e_0}$ ($r \in (0,1)$, $\alpha \ge 0$), symmetry $s \mapsto -s$ and Part~(a) restrict the supremum to $s \in [0, r]$. On $[0, r]$, $\langle h_{r e_0}, h_{s e_0}\rangle_{\Qd}$ is strictly increasing in $s$, while $\langle h_{-r e_0}, h_{s e_0}\rangle_{\Qd}$ and $\alpha\langle h_0, h_{s e_0}\rangle_{\Qd}$ are strictly decreasing in $s$. On every subinterval $[s_j, s_{j+1}] \subset [0,r]$, we therefore have the exact monotone upper bound
+\[
+  \sup_{s \in [s_j, s_{j+1}]} \langle u_{r,\alpha}, h_{s e_0}\rangle_{\Qd} \;\le\; \langle h_{r e_0}, h_{s_{j+1} e_0}\rangle_{\Qd} + \langle h_{-r e_0}, h_{s_j e_0}\rangle_{\Qd} + \alpha\langle h_0, h_{s_j e_0}\rangle_{\Qd},
+\]
+evaluated via the rapidly convergent Gauss quadratic series~\eqref{eq:gauss-quad} with rigorous geometric tail bound $c_K w^{K+1}/(1-w)$ (Lemma~\ref{lem:funk-hecke}(ii)). The norm $\|u_{r,\alpha}\|_p^p = Z_d^{-1}\int_0^{\pi/2} u_{r,\alpha}(\cos\theta)^p \sin^{d-1}\theta\dd\theta$ is enclosed via 2nd-order automatic-differentiation (\texttt{Jet2}) midpoint quadrature $h\,g(\theta_m) + \frac{h^3}{24}g''([\theta_j,\theta_{j+1}])$ in 30-digit \texttt{mpmath.iv} (Claim~\texttt{C04}), yielding every certified upper bound in Table~\ref{tab:master}.
+
+\medskip
+\noindent\textbf{Part (c).} Let $g(z) = \cosh(cz) + \alpha$ with $c > 0$, $\alpha \ge 0$, and $Z \sim N(0,1)$. Evaluating the closed-form Gaussian integrals gives
+\[
+  \|g\|_{L^2(\gamma_1)}^2 \;=\; \frac{e^{2c^2}+1}{2} + 2\alpha e^{c^2/2} + \alpha^2, \qquad \|g'\|_{L^2(\gamma_1)}^2 \;=\; \frac{c^2(e^{2c^2}-1)}{2},
+\]
+and for every $a \in \R$, the normalized exponential projection $F(a) := \mathbb{E}[g(Z)e^{aZ - a^2}]$ is
+\[
+  F(a) \;=\; \frac{1}{2}e^{c^2 - (a-c)^2/2} + \frac{1}{2}e^{c^2 - (a+c)^2/2} + \alpha e^{-a^2/2}.
+\]
+By symmetry $F(-a) = F(a)$, and all three terms are strictly decreasing on $[c,\infty)$, so $\sup_{a \in \R} F(a) = \sup_{a \in [0,c]} F(a)$, which is enclosed via exact monotone splitting on $[0,c]$ ($400$ subintervals). Because $g(z) \ge 1 + \alpha \ge 1$ everywhere on $\R$, the integrand $g(z)^2\ln(g(z)^2) \ge 0$ is everywhere nonnegative, so restricting the integral to $[-9, 9]$ provides an unconditional lower bound on $\Ent_{\gamma_1}(g^2)$, enclosed via \texttt{Jet2} midpoint quadrature ($200$ subintervals, Claim~\texttt{C05}). At $(c,\alpha) = (\frac{121}{100}, \frac{71}{100})$ this certifies
+\[
+  \frac{4\|g'\|_{L^2(\gamma_1)}^2 - 2\Ent_{\gamma_1}(g^2)}{\|g\|_{L^2(\gamma_1)}^2 - \sup_{a\in\R} F(a)^2} \;\le\; 2.29670 \;<\; 4\ln 2 \approx 2.77259.
+\]
+Directly evaluating the Gaussian log-Sobolev stability quotient at $g \in H^1(\R, \gamma_1)$ immediately certifies $\kappa_{\mathrm{LSI}} \le \frac{1}{2}\cdot 2.29670 = 1.14835$. To deduce~\eqref{eq:thm4-gauss} for $\limsup_{d\to\infty} d\,\cBE(d)$ directly without any external limit theorem, define for all $d > 16c^2$ the positive collinear three-bubble witness
+\[
+  v_d(\omega) \;:=\; \frac{e^{c^2}}{2}\,h_{r_d e_0}(\omega) + \alpha\,h_0(\omega) + \frac{e^{c^2}}{2}\,h_{-r_d e_0}(\omega), \qquad r_d \;:=\; \frac{2c}{\sqrt{d+1}} \in \bigl(0, \tfrac{1}{2}\bigr).
+\]
+By Part~(a) and symmetry, $\sup_{b\in\Bdp}\langle v_d, h_b\rangle_{\Qd} = \sup_{s\in[0,r_d]}\langle v_d, h_{s e_0}\rangle_{\Qd}$ for every finite $d > 16c^2$. Parametrize $s = 2a/\sqrt{d+1}$ with $a \in [0,c]$. For $d \ge 32c^2$, $|r_d|, |s| \le 1/2$ and the hyperbolic invariant $x_\pm(a) := x(\pm r_d e_0, s e_0) = \sqrt{(1-r_d^2)(1-s^2)}/(1 \mp r_d s)$ satisfies
+\[
+  1 - x_\pm(a) \;=\; \frac{2(a \mp c)^2}{d+1} + O\!\left(\frac{c^4}{(d+1)^2}\right), \qquad w_\pm(a) \;:=\; \frac{1 - x_\pm(a)}{1 + x_\pm(a)} \;=\; \frac{(a \mp c)^2}{d+1} + O\!\left(\frac{c^4}{(d+1)^2}\right)
+\]
+uniformly over $a \in [0,c]$ (since $(1-u)^{1/2} = 1 - u/2 + O(u^2)$ and $(1 \mp r_d s)^{-1} = 1 \pm r_d s + O(r_d^2)$ with $|r_d s| \le 4c^2/(d+1)$). In Lemma~\ref{lem:funk-hecke}(ii), $0 \le 1 - {}_2F_1(\frac{d-2}{2}, -\frac{1}{2}; \frac{d+1}{2}; w_\pm) \le c_1(d) w_\pm/(1-w_\pm) = O(c^2/d)$ uniformly in $a \in [0,c]$ (as $c_1(d) = \frac{d-2}{2(d+1)} < \frac{1}{2}$), while $\bigl(\frac{2x_\pm}{1+x_\pm}\bigr)^{(d-2)/2} = (1 - w_\pm)^{(d-2)/2} = \exp\bigl(-\frac{d-2}{2}w_\pm + O(d w_\pm^2)\bigr) = e^{-(a \mp c)^2/2} + O(d^{-1})$ uniformly in $a \in [0,c]$ (and identically $\langle h_0, h_{s e_0}\rangle_{\Qd} = e^{-a^2/2} + O(d^{-1})$ uniformly). Hence $\sup_{b\in\Bdp}\langle v_d, h_b\rangle_{\Qd} \to \sup_{a\in[0,c]} F(a) = \sup_{a\in\R} F(a)$ and $\Qd(v_d) \to \|g\|_{L^2(\gamma_1)}^2$, so $d(v_d) \to \|g\|_{L^2(\gamma_1)}^2 - \sup_{a\in\R} F(a)^2$.
+
+For the numerator $d(\Qd(v_d) - \|v_d\|_p^2) = \frac{4}{d-2}\int_{\Sd}|\nabla_{\Sd} v_d|^2\dd\omega + d(\|v_d\|_2^2 - \|v_d\|_p^2)$, change variables to $z := \sqrt{d+1}\,\omega_1 \in [-\sqrt{d+1},\sqrt{d+1}]$, whose law has density $\rho_d(z) = Z_d^{-1}(1 - \frac{z^2}{d+1})^{(d-2)/2}\mathbf{1}_{|z|\le\sqrt{d+1}}$ with $Z_d = \sqrt{d+1}\,B(\frac{1}{2}, \frac{d}{2}) \to \sqrt{2\pi}$ and $\rho_d(z) \le C_0 e^{-z^2/4}$ for all $d \ge 4$. Since $r_d|\omega_1| \le r_d \le 1/2$ for $d \ge 16c^2$, the elementary bound $-\ln(1-u) \le 2u$ ($u \in [0,1/2]$) gives
+\[
+  0 < h_{\pm r_d e_0}(\omega) \;\le\; (1 - r_d|\omega_1|)^{-(d-2)/2} \;\le\; \exp\!\bigl((d-2)r_d|\omega_1|\bigr) \;\le\; e^{2c|z|},
+\]
+whence, by AM--GM on $h_{r_d e_0} + h_{-r_d e_0} \ge 2(1 - r_d^2)^{(d-2)/4}(1 - r_d^2\omega_1^2)^{-(d-2)/4} \ge 2(1 - r_d^2)^{(d-2)/4}$, we have the uniform two-sided bound $e^{-c^2} \le v_d(\omega) \le (e^{c^2} + \alpha)e^{2c|z|}$ (for all $d \ge 32c^2$), so $|\ln v_d(\omega)| \le C + 2c|z|$. Because $v_d$ depends solely on $\omega_1$,
+\[
+  |\nabla_{\Sd} v_d(\omega)|^2 = (1 - \omega_1^2)\!\left(\frac{\partial v_d}{\partial\omega_1}\right)^{\!2}, \quad \left|\frac{\partial h_{\pm r_d e_0}}{\partial\omega_1}(\omega)\right| = \frac{d-2}{2}\frac{r_d}{1 \mp r_d\omega_1}\,h_{\pm r_d e_0}(\omega) \le 2c\sqrt{d+1}\,e^{2c|z|},
+\]
+so $\frac{4}{d-2}|\nabla_{\Sd} v_d|^2\,\rho_d(z) \le C_1 e^{4c|z| - z^2/4} \in L^1(\R)$ uniformly for all $d \ge \max(4, 16c^2)$; dominated convergence yields $\frac{4}{d-2}\int_{\Sd}|\nabla_{\Sd} v_d|^2\dd\omega \to 4\|g'\|_{L^2(\gamma_1)}^2$. Finally, with $\epsilon = 4/(d-2) \in (0,1]$, Taylor's formula gives $v_d^{2+\epsilon} - v_d^2 = \epsilon v_d^2 \ln v_d + \epsilon^2\int_0^1 (1-t)v_d^{2+t\epsilon}(\ln v_d)^2\dd t$; since $(v_d^2 + v_d^3)(\ln v_d)^2\rho_d(z) \le C_2 e^{7c|z| - z^2/4} \in L^1(\R)$, dominated convergence gives $\int_{\Sd} v_d^p\dd\omega = \|v_d\|_2^2 + \frac{\epsilon}{2}\int_{\Sd} v_d^2\ln(v_d^2)\dd\omega + O(\epsilon^2)$, and taking the $2/(2+\epsilon)$-th power yields $d(\|v_d\|_2^2 - \|v_d\|_p^2) \to -2\Ent_{\gamma_1}(g^2)$, proving~\eqref{eq:thm4-gauss}.
+\end{proof}
+
+\section{Machine Certification, Formal Verification, and Scope}
+
+All numerical enclosures and algebraic proofs in this paper are independently machine-verified across two complementary layers, publicly released under the MIT license at \url{https://github.com/lluiseriksson/bianchi-egnell-sharp-constants} together with an adversarial \texttt{pytest} suite ($10/10$ tests passing under \texttt{pytest -v -W error}):
+
+\begin{enumerate}
+  \item \textbf{Zero-Float Exact-$\Q$ / Interval-Arithmetic Verifier (\texttt{verify\_zero\_float.py}):} Audited by Python's \texttt{ast} module with \texttt{AST\_AUDIT = (0 float literals, 0 float() calls, 0 NumPy/SciPy imports)}. Certifies Claims~\texttt{C01}--\texttt{C05} in exact \texttt{fractions.Fraction} and 30-digit \texttt{mpmath.iv} interval arithmetic, outputting \texttt{certificates\_cycle11.json}.
+  \item \textbf{Standalone \texttt{Init}-Only Lean~4.36.0 Formalization (\texttt{BianchiEgnellStability.lean}):} Compiles cleanly under \texttt{lean -DwarningAsError=true} with zero Mathlib dependencies, zero \texttt{sorryAx}, zero \texttt{Classical.choice}, and zero \texttt{Lean.ofReduceBool} across $23$ theorems (Table~\ref{tab:lean}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{The $23$ standalone \texttt{Init}-only Lean~4.36.0 theorems in \texttt{BianchiEgnellStability.lean} (zero \texttt{sorryAx}, \texttt{Classical.choice}, or \texttt{Lean.ofReduceBool}).}\label{tab:lean}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.6cm} l >{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+Theorem group & Quantifier / Scope & Role in manuscript \\
+\midrule
+\texttt{spectral\_gap\_exact}, \texttt{quadratic\_spectral\_ratio} & $\forall\, d \ge 3$ & Conformal eigenvalues~\eqref{eq:mu-ell} \\
+\texttt{phi2\_l2\_norm\_identity}, \texttt{k2\_energy\_at\_acrit} & $\forall\, d \ge 3$ & Exact $K=2$ energy~\eqref{eq:thm3-exact-dist} \\
+\texttt{acrit\_positivity\_all\_d}, \texttt{thm3\_all\_m\_le\_one} (+4~lemmas) & $\forall\, d \ge 3,\; \forall\, m \ge 1$ & Complete proof of~\eqref{eq:k2-series-goal} \\
+\texttt{gamma0\_strictly\_decreasing\_terms}, \texttt{gauss\_quadratic\_ratio\_lt\_one} & $\forall\, d \ge 3,\; \forall\, m \ge 1$ & Lemma~\ref{lem:funk-hecke}(i)--(ii) \\
+\texttt{harmonic\_mean\_exact\_identity}, \texttt{spherical\_L8\_moment\_lt\_105} & $\forall\, d \ge 3$ & Theorems~\ref{thm:globalization}(b) \&~\ref{thm:lower}(b) \\
+\texttt{uniform\_eps\_margin\_all\_d}, \texttt{mu2\_times\_p\_half\_exact} & $\forall\, d \ge 3,\; \epsilon \le \frac{1}{8}$ & Uniform $\epsilon$-margin in Thm.~\ref{thm:lower}(b) \\
+\texttt{cert\_upper\_K2\_d3}, \texttt{\_d4}, \texttt{\_d6} & Exact $\N$ (\texttt{decide}) & Rational $K=2$ upper bounds (Thm.~\ref{thm:k2-upper}) \\
+\texttt{cert\_lower\_d3\_exact}, \texttt{\_d4\_exact}, \texttt{\_d6\_exact} & Exact $\N$ (\texttt{decide}) & Rational low-$d$ lower bounds (Thm.~\ref{thm:lower}) \\
+\texttt{cert\_sign\_changing\_d3\_d4\_d6} & Exact $\N$ (\texttt{decide}) & Harmonic-mean $\cBE(3),\cBE(4),\cBE(6)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Honest scope, limitations, and open problems.}
+Three boundaries of the present work should be stated clearly. First, while Theorem~\ref{thm:lower} provides explicit constants across all dimensions ($\cBE(d) \ge 10^{-5}/d$ by a completely pen-and-paper argument, and $\cBE(3..6) \in [0.0136, 0.0220]$), a factor of $14\times$--$36\times$ remains between our lower and upper bounds in $d \in \{3,4,5,6\}$, and a factor of $\sim 2.3 \times 10^5$ remains as $d \to \infty$; narrowing the two-piece exponential barrier $\tau \sim e^{-2b_*}$ (shared by tail-truncation proofs relying on sharp Sobolev/Gross LSI on $w_>$) is an important open analytic problem. Second, our globalization invokes the existence, monotonicity, and $L^p$-continuity of the continuous competing symmetries flow~\cite[Theorem~3.1]{DEFFL2025} as a black-box result from the literature rather than reproving Brock's continuous Steiner rearrangement~\cite{Brock2000}. Third, our standalone Lean~4.36.0 file formalizes the universal algebraic/inductive identities and exact integer certificates ($d = 3,4,6$), whereas the analytic steps (Funk--Hecke, Sobolev, flow) are proved in prose and the numerical integral/interval enclosures in Claims~\texttt{C02}, \texttt{C04}, \texttt{C05} (plus the independent 30-digit cross-check of the zero-box pen-and-paper proof in Claim~\texttt{C03}) are verified by the AST-audited zero-float \texttt{mpmath.iv} suite. Natural next steps include extending the collinear axis-reduction principle to fractional Sobolev stability $s \in (0, d/2)$~\cite{ChenFrankWeth2013,Konig2023} and investigating whether the global minimizer of $\cBE(d)$ for $d \ge 3$ is axially symmetric and strictly positive.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
